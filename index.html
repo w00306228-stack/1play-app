@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>1play: Online Casino &amp; Sport Betting</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#071b29" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #050D14;
+      color: #FFFFFF;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: #0A1A26;
+      position: relative;
+      overflow-x: hidden;
+      padding-bottom: 94px;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.75);
+    }
+    .toast-pill {
+      position: fixed;
+      bottom: 92px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #183244;
+      border: 1.5px solid #2B526E;
+      color: #FFFFFF;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 800;
+      z-index: 95;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+    .toast-pill.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .wallet-dropdown {
+      position: fixed;
+      top: 52px;
+      right: max(12px, calc(50% - 203px));
+      width: 268px;
+      background: #0E2737;
+      border: 1px solid #1B3F54;
+      border-radius: 14px;
+      padding: 8px;
+      z-index: 55;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .wallet-dropdown.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .wallet-currency-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .wallet-currency-row:hover { background: rgba(21, 61, 82, 0.55); }
+    .wallet-currency-row.active { background: #153D52; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      height: 78px;
+      background: #0D202E;
+      border-top: 1.5px solid #1F394D;
+      z-index: 45;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="sticky top-0 z-30 h-14 px-3.5 flex items-center justify-between bg-[#0D202E] border-b-[1.5px] border-[#1A3447]">
+      <div class="flex items-center gap-1.5 select-none cursor-pointer" onclick="showToast('Welcome to 1play!')">
+        <span class="text-[24px] font-black italic tracking-[-0.04em] text-white leading-none">1play</span>
+        <span id="userBadge" class="text-[11px] font-semibold text-[#9EB2C2] bg-[#162C3C] px-2 py-0.5 rounded-full">Guest</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div id="headerWalletPill" class="flex items-center bg-[#182E3E] rounded-[10px] overflow-hidden h-[38px] border-[1.5px] border-[#25445B]">
+          <button type="button" id="walletDropdownBtn" onclick="toggleWalletDropdown(event)" class="flex items-center gap-1.5 pl-2 pr-1.5 h-full hover:bg-[#1E384B] transition cursor-pointer">
+            <span id="headerCurrencyBadge" class="w-5 h-5 rounded-full bg-[#1A4731] border-[1.5px] border-[#22C55E]/50 flex items-center justify-center text-[11px] font-extrabold text-[#22C55E]">₹</span>
+            <span id="headerBalance" class="text-[13.5px] font-bold text-white tabular-nums">0.00</span>
+          </button>
+          <button type="button" onclick="open1playAuth(false)" class="px-2.5 h-[38px] bg-[#0075FF] hover:bg-[#1A85FF] text-xs font-extrabold text-white cursor-pointer">
+            Account
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="walletDropdown" class="wallet-dropdown" role="menu">
+      <div id="walletCurrencyList" class="space-y-0.5"></div>
+      <div class="my-1.5 border-t border-[#1C3E52]"></div>
+      <button type="button" id="menuLogoutBtn" onclick="logout1play()" class="wallet-currency-row text-left text-sm font-semibold text-rose-300 hidden">
+        Logout
+      </button>
+    </div>
+
+    <main class="p-4 space-y-3.5">
+      <div class="rounded-2xl bg-[#0F2536] border border-[#1E3E54] p-4">
+        <div class="text-xs uppercase tracking-wider text-[#60A5FA] font-extrabold">1play PWA</div>
+        <h1 class="text-xl font-black mt-1">Database-Backed Wallet Ready</h1>
+        <p class="text-sm text-[#9EB2C2] mt-1">Login ya Register karke Firestore profile balance sync karo. Real bets/cashouts ka ledger server/Cloud Functions se validate hona chahiye.</p>
+        <div class="flex gap-2 mt-3.5">
+          <button type="button" onclick="open1playAuth(false)" class="px-4 py-2 rounded-xl bg-[#16A34A] text-sm font-extrabold text-white">Login</button>
+          <button type="button" onclick="open1playAuth(true)" class="px-4 py-2 rounded-xl bg-[#183347] border border-[#2A506B] text-sm font-extrabold text-sky-300">Register</button>
+        </div>
+      </div>
+    </main>
+
+    <nav class="bottom-nav grid grid-cols-3 items-center px-3 text-xs font-bold text-[#9EB2C2]">
+      <button type="button" onclick="showToast('Home')" class="flex flex-col items-center gap-1 text-white">Home</button>
+      <button type="button" onclick="open1playAuth(false)" class="flex flex-col items-center gap-1">Wallet</button>
+      <button type="button" onclick="open1playAuth(true)" class="flex flex-col items-center gap-1">Profile</button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast-pill"></div>
+
+  <div id="authModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(7,27,41,.92);padding:20px;align-items:center;justify-content:center;">
+    <div style="width:100%;max-width:380px;background:#0d283b;border:1px solid #1e4663;border-radius:14px;padding:18px;color:#fff;font-family:system-ui;">
+      <h3 id="authTitle" style="margin:0 0 12px;">Login to 1play</h3>
+      <input id="authNickname" type="text" placeholder="Nickname (Register ke liye)" style="display:none;width:100%;padding:10px;margin-bottom:10px;border-radius:8px;border:1px solid #265373;background:#071b29;color:#fff;" />
+      <input id="authEmail" type="email" placeholder="Email" style="width:100%;padding:10px;margin-bottom:10px;border-radius:8px;border:1px solid #265373;background:#071b29;color:#fff;" />
+      <input id="authPassword" type="password" placeholder="Password (min 6 chars)" style="width:100%;padding:10px;margin-bottom:12px;border-radius:8px;border:1px solid #265373;background:#071b29;color:#fff;" />
+      <button id="authSubmitBtn" style="width:100%;padding:11px;border:0;border-radius:8px;background:#16a34a;color:#fff;font-weight:700;">Login</button>
+      <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px;">
+        <button id="authToggleMode" type="button" style="background:none;border:0;color:#60a5fa;padding:0;">Create account</button>
+        <button id="authCloseBtn" type="button" style="background:none;border:0;color:#94a3b8;padding:0;">Close</button>
+      </div>
+      <p id="authStatus" style="margin:10px 0 0;font-size:12px;color:#fbbf24;"></p>
+    </div>
+  </div>
+
+  <script>
+    const CURRENCIES = [
+      { code: 'INR', symbol: '₹', rate: 1 },
+      { code: 'USD', symbol: '$', rate: 0.012 }
+    ];
+    let selectedCurrency = CURRENCIES[0];
+    let baseBalance = 0;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function renderBalances() {
+      const converted = (baseBalance * selectedCurrency.rate).toFixed(2);
+      document.getElementById('headerCurrencyBadge').textContent = selectedCurrency.symbol;
+      document.getElementById('headerBalance').textContent = converted;
+      const list = document.getElementById('walletCurrencyList');
+      list.innerHTML = CURRENCIES.map((c) => `
+        <button type="button" onclick="selectCurrency('${c.code}')" class="wallet-currency-row ${c.code === selectedCurrency.code ? 'active' : ''}">
+          <span class="text-sm font-bold text-white">${c.symbol} ${c.code}</span>
+          <span class="text-xs text-[#9EB2C2]">${(baseBalance * c.rate).toFixed(2)}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectCurrency(code) {
+      selectedCurrency = CURRENCIES.find((c) => c.code === code) || CURRENCIES[0];
+      renderBalances();
+      document.getElementById('walletDropdown').classList.remove('open');
+    }
+
+    function toggleWalletDropdown(event) {
+      event.stopPropagation();
+      document.getElementById('walletDropdown').classList.toggle('open');
+    }
+
+    document.addEventListener('click', () => {
+      document.getElementById('walletDropdown').classList.remove('open');
+    });
+
+    window.addEventListener('1play:user-sync', (e) => {
+      const data = e.detail || {};
+      baseBalance = Number(data.balance ?? 0);
+      document.getElementById('userBadge').textContent = data.nickname || 'Member';
+      document.getElementById('menuLogoutBtn').classList.remove('hidden');
+      renderBalances();
+    });
+
+    renderBalances();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import {
+      getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import {
+      getFirestore, doc, getDoc, setDoc, serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    const firebaseConfig = {
+      apiKey: 'YOUR_API_KEY',
+      authDomain: 'YOUR_PROJECT.firebaseapp.com',
+      projectId: 'YOUR_PROJECT_ID',
+      appId: 'YOUR_APP_ID'
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const modal = document.getElementById('authModal');
+    const titleEl = document.getElementById('authTitle');
+    const nickEl = document.getElementById('authNickname');
+    const emailEl = document.getElementById('authEmail');
+    const passEl = document.getElementById('authPassword');
+    const submitBtn = document.getElementById('authSubmitBtn');
+    const toggleBtn = document.getElementById('authToggleMode');
+    const closeBtn = document.getElementById('authCloseBtn');
+    const statusEl = document.getElementById('authStatus');
+
+    let isRegister = false;
+
+    window.open1playAuth = (registerMode = false) => {
+      isRegister = registerMode;
+      titleEl.textContent = isRegister ? 'Register on 1play' : 'Login to 1play';
+      submitBtn.textContent = isRegister ? 'Create Account' : 'Login';
+      toggleBtn.textContent = isRegister ? 'Already have an account? Login' : 'Create account';
+      nickEl.style.display = isRegister ? 'block' : 'none';
+      statusEl.textContent = '';
+      modal.style.display = 'flex';
+    };
+
+    window.logout1play = async () => {
+      await signOut(auth);
+      document.getElementById('userBadge').textContent = 'Guest';
+      document.getElementById('menuLogoutBtn').classList.add('hidden');
+      window.dispatchEvent(new CustomEvent('1play:user-sync', { detail: { balance: 0 } }));
+    };
+
+    toggleBtn.addEventListener('click', () => window.open1playAuth(!isRegister));
+    closeBtn.addEventListener('click', () => { modal.style.display = 'none'; });
+
+    submitBtn.addEventListener('click', async () => {
+      const email = emailEl.value.trim();
+      const password = passEl.value;
+      statusEl.textContent = 'Please wait...';
+      try {
+        if (isRegister) {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          await setDoc(doc(db, 'users', cred.user.uid), {
+            nickname: (nickEl.value.trim() || 'Player_' + cred.user.uid.slice(0, 5)),
+            email,
+            balance: 1000,
+            vipLevel: 'Bronze 1',
+            createdAt: serverTimestamp()
+          });
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+        modal.style.display = 'none';
+      } catch (err) {
+        statusEl.textContent = err.message;
+      }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) return;
+      const snap = await getDoc(doc(db, 'users', user.uid));
+      if (snap.exists()) {
+        const data = snap.data();
+        window.dispatchEvent(new CustomEvent('1play:user-sync', { detail: { uid: user.uid, ...data } }));
+      }
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
