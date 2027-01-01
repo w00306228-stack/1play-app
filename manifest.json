@@ -1,0 +1,10 @@
+{
+  "name": "1play",
+  "short_name": "1play",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050D14",
+  "theme_color": "#071b29",
+  "icons": []
+}
